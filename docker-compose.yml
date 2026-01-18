@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: zen-researcher-searxng
+    ports:
+      - "8888:8080"
+    volumes:
+      - ./docker/searxng/settings.yml:/etc/searxng/settings.yml:ro
+    environment:
+      - SEARXNG_SETTINGS_PATH=/etc/searxng/settings.yml
+    networks:
+      - zen-researcher-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  zen-researcher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zen-researcher-app
+    environment:
+      - LLM_PROVIDER=${LLM_PROVIDER:-openai}
+      - LLM_OPENAI_API_KEY=${LLM_OPENAI_API_KEY}
+      - LLM_OPENAI_BASE_URL=${LLM_OPENAI_BASE_URL:-https://api.openai.com/v1}
+      - LLM_SILICONFLOW_API_KEY=${LLM_SILICONFLOW_API_KEY}
+      - LLM_SILICONFLOW_BASE_URL=${LLM_SILICONFLOW_BASE_URL:-https://api.siliconflow.cn/v1}
+      - LLM_OLLAMA_BASE_URL=${LLM_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - LLM_MODEL=${LLM_MODEL:-gpt-3.5-turbo}
+      - LLM_TEMPERATURE=${LLM_TEMPERATURE:-0.7}
+      - LLM_MAX_TOKENS=${LLM_MAX_TOKENS:-2000}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-30}
+      - SEARCH_SEARXNG_ENABLED=true
+      - SEARCH_SEARXNG_BASE_URL=http://searxng:8080
+      - SEARCH_SEARXNG_TIMEOUT=10
+      - SEARCH_FIRECRAWL_ENABLED=${SEARCH_FIRECRAWL_ENABLED:-false}
+      - SEARCH_FIRECRAWL_API_KEY=${SEARCH_FIRECRAWL_API_KEY}
+      - SEARCH_FIRECRAWL_BASE_URL=${SEARCH_FIRECRAWL_BASE_URL:-https://api.firecrawl.dev}
+      - SEARCH_FIRECRAWL_TIMEOUT=30
+      - SEARCH_MAX_RESULTS=${SEARCH_MAX_RESULTS:-10}
+      - SEARCH_RETRY_ATTEMPTS=${SEARCH_RETRY_ATTEMPTS:-3}
+      - OBSERVABILITY_LOG_LEVEL=${OBSERVABILITY_LOG_LEVEL:-INFO}
+      - OBSERVABILITY_ENABLE_TRACING=${OBSERVABILITY_ENABLE_TRACING:-false}
+      - OBSERVABILITY_TRACING_ENDPOINT=${OBSERVABILITY_TRACING_ENDPOINT:-http://localhost:4318}
+      - OBSERVABILITY_SERVICE_NAME=${OBSERVABILITY_SERVICE_NAME:-zen-researcher}
+    depends_on:
+      searxng:
+        condition: service_healthy
+    networks:
+      - zen-researcher-network
+    volumes:
+      - ./data:/app/data
+    stdin_open: true
+    tty: true
+
+networks:
+  zen-researcher-network:
+    driver: bridge
+
+volumes:
+  searxng-data:

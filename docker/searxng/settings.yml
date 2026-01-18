@@ -1,0 +1,48 @@
+# Minimal SearXNG configuration for Zen Researcher
+# See: https://docs.searxng.org/admin/settings/
+
+use_default_settings: true
+
+general:
+  instance_name: "Zen Researcher Search"
+  debug: false
+
+search:
+  formats:
+    - html
+    - json
+  safe_search: 0
+
+server:
+  limiter: true
+  public_instance: false
+
+ui:
+  theme_args:
+    simple_style: auto
+
+engines:
+  - name: duckduckgo
+    engine: duckduckgo
+  - name: google
+    engine: google
+    disable: true  # Requires API key to work reliably
+  - name: wikipedia
+    engine: wikipedia
+    timeout: 3
+  - name: bing
+    engine: bing
+    disable: true
+
+categories_as_tabs:
+  general: true
+
+redis:
+  url: false
+
+outgoing:
+  request_timeout: 10.0
+  max_request_timeout: 30.0
+
+result_proxy:
+  url: false
