@@ -1,14 +1,18 @@
 # Zen Researcher
 
-A deep research AI agent system for collecting and synthesizing information from local knowledge bases and web search.
+A deep research AI agent system for collecting and synthesizing information from local multi-modal knowledge bases and web search.
 
-## Features (Phase 1 - MVP)
+## Features
 
-- **Multi-LLM Support**: OpenAI, SiliconFlow, and Ollama providers
+- **Multi-LLM Support**: OpenAI, SiliconFlow, and Ollama providers with configurable API keys and base URLs
 - **Web Search Integration**: SearXNG for privacy-focused web search (with Firecrawl support)
 - **Query Rewriting**: Automatic query optimization for better search results
 - **Result ReRanking**: AI-powered relevance scoring of search results
 - **Multi-Step Research**: Iterative search with reflection and expansion
+- **Local Knowledge Base (RAG)**: Document indexing and retrieval for local knowledge
+- **TodoList Tracking**: Progress tracking for research tasks
+- **Step-by-Step Reflection**: Deep quality assessment of research steps
+- **Goal Achievement Judgment**: Automated evaluation of research quality
 - **Observability**: Structured logging with rich console output
 - **Docker Support**: Complete containerized deployment with SearXNG
 
@@ -54,6 +58,32 @@ docker-compose exec zen-researcher zen-researcher research "your query"
 docker-compose logs -f
 ```
 
+## CLI Commands
+
+```bash
+# Research with web search
+zen-researcher research "quantum computing applications"
+
+# Research with knowledge base
+zen-researcher research "machine learning" --use-kb
+
+# Index a document into knowledge base
+zen-researcher index README.md
+
+# Search knowledge base
+zen-researcher search-kb "machine learning"
+
+# View knowledge base statistics
+zen-researcher kb-stats
+
+# Test configuration
+zen-researcher test
+
+# Verbose output
+zen-researcher -v research "blockchain consensus"
+zen-researcher -vv research "neural network optimization"
+```
+
 ## Configuration
 
 ### LLM Provider
@@ -70,41 +100,32 @@ SearXNG is enabled by default. Configure:
 - `SEARCH_SEARXNG_BASE_URL` - SearXNG instance URL
 - `SEARCH_MAX_RESULTS` - Number of results per search
 
-## Usage Examples
+### Knowledge Base
 
-### Basic Research
-
-```bash
-zen-researcher research "quantum computing applications"
-```
-
-### Verbose Output
-
-```bash
-zen-researcher -v research "blockchain consensus algorithms"
-```
-
-### Debug Mode
-
-```bash
-zen-researcher -vv research "neural network optimization"
-```
-
-### Test Configuration
-
-```bash
-zen-researcher test
-```
+The knowledge base supports:
+- **Document Types**: TEXT, MARKDOWN, PDF, CODE, HTML
+- **Chunking**: Automatic content chunking for better retrieval
+- **Search**: Semantic similarity search
 
 ## Architecture
 
 ```
 src/zen_researcher/
 ├── agents/       # Research agents and workflows
+│   ├── research.py    # Core research agent with reflection & goal judgment
 ├── config/       # Configuration management
+│   └── settings.py    # Environment-based config
 ├── llm/          # LLM provider abstractions
+│   └── provider.py    # OpenAI, SiliconFlow, Ollama
 ├── search/       # Web search adapters
+│   └── engine.py     # SearXNG, Firecrawl
+├── knowledge/     # Local multi-modal knowledge base
+│   └── base.py      # Document indexing & retrieval
+├── workflows/     # Workflow orchestration
+│   ├── todolist.py   # Task tracking
+│   └── multi_agent.py # Multi-agent collaboration
 └── utils/        # Logging and utilities
+    └── logging.py    # Structured logging
 ```
 
 ## Development
@@ -118,6 +139,9 @@ pytest tests/unit/
 # Integration tests
 pytest tests/integration/
 
+# All tests
+pytest
+
 # With coverage
 pytest --cov=src/zen_researcher
 ```
@@ -128,7 +152,7 @@ pytest --cov=src/zen_researcher
 # Format code
 black src/ tests/
 
-# Lint
+# Lint code
 ruff check src/ tests/
 
 # Type check
@@ -138,9 +162,11 @@ mypy src/
 ## Roadmap
 
 - [x] Phase 1: Core research agent (web search + LLM)
-- [ ] Phase 2: Knowledge base (RAG/GraphRAG)
-- [ ] Phase 3: Multi-agent workflows
-- [ ] Phase 4: Advanced features (todolist, reflection, goal judgment)
+- [x] Phase 2: Knowledge base (RAG)
+- [x] Phase 3: Multi-agent workflows
+- [x] Phase 4: Advanced features (todolist, reflection, goal judgment)
+- [ ] Phase 5: GraphRAG integration
+- [ ] Phase 6: Web UI and API
 
 ## License
 

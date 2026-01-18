@@ -39,6 +39,7 @@ dependencies = [
     "structlog>=23.2.0",
     "rich>=13.7.0",
     "tenacity>=8.2.0",
+    "pathlib",
 ]
 
 [project.optional-dependencies]
